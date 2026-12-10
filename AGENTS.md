@@ -29,7 +29,8 @@ The sample implementation randomly selects one goal from the list of active goal
 | `src/accelbyte_grpc_plugin/app.py` | Entry point — starts gRPC server, wires interceptors and observability |
 | `src/app/services/challenge_assignment.py` | **Service implementation** — your custom logic goes here |
 | `proto/assignment_function.proto` | gRPC service definition (AccelByte-provided, do not modify) |
-| `src/accelbyte_grpc_plugin/interceptors/` | Auth interceptor, tracing, logging utilities |
+| `src/accelbyte_grpc_plugin/interceptors/` | Auth, logging and metrics interceptors |
+| `src/observability/` | Tracing and structured logging helpers (conventions in `docs/OBSERVABILITY.md`) |
 | `docker-compose.yaml` | Local development setup |
 | `.env.template` | Environment variable template |
 
@@ -48,6 +49,9 @@ Copy `.env.template` to `.env` and fill in your credentials.
 | `AB_CLIENT_SECRET` | OAuth client secret |
 | `AB_NAMESPACE` | Target namespace |
 | `PLUGIN_GRPC_SERVER_AUTH_ENABLED` | Enable gRPC auth (`true` by default) |
+| `OTEL_SERVICE_NAME` | Service name reported on traces, metrics and logs |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | OTLP collector endpoint; tracing is off until set (see `docs/OBSERVABILITY.md`) |
+| `LOG_LEVEL` | `debug`, `info`, `warn` or `error` (default `info`) |
 
 ## Dependencies
 

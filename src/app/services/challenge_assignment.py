@@ -2,15 +2,15 @@
 # This is licensed software from AccelByte Inc, for limitations
 # and restrictions contact your company contract manager.
 
-import json
 import random
 from logging import Logger
-from typing import Any, Optional
+from typing import Optional
 
-from google.protobuf.json_format import MessageToDict
 from grpc import ServicerContext, StatusCode
 
 from accelbyte_py_sdk import AccelByteSDK
+
+import observability as obs
 
 from assignment_function_pb2 import (
     DESCRIPTOR,
@@ -30,7 +30,10 @@ class AsyncChallengeAssignmentService(AssignmentFunctionServicer):
     async def Assign(
             self, request: AssignmentRequest, context: ServicerContext
     ) -> AssignmentResponse:
-        self.log_payload(f"{self.Assign.__name__} request: %s", request)
+        # Annotate the gRPC SERVER span with the request's identity, which instrumentation cannot know.
+        span = obs.current_span()
+        span.set_attribute(obs.attributes.AGS_NAMESPACE, request.namespace)
+        span.set_attribute(obs.attributes.AGS_USER_ID, request.userId)
 
         response = AssignmentResponse()
 
@@ -47,16 +50,4 @@ class AsyncChallengeAssignmentService(AssignmentFunctionServicer):
 
         response.assignedGoals.append(goal)
 
-        self.log_payload(f"{self.Assign.__name__} response: %s", response)
-
         return response
-
-    # noinspection PyShadowingBuiltins
-    def log_payload(self, format: str, payload: Any) -> None:
-        if not self.logger:
-            return
-
-        payload_dict = MessageToDict(payload, preserving_proto_field_name=True)
-        payload_json = json.dumps(payload_dict)
-
-        self.logger.info(format % payload_json)
